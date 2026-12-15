@@ -1,0 +1,58 @@
+#!/bin/bash
+set -euo pipefail
+
+# PRODUCTION deploy wrapper, runs on the docker HOST as root (installed as /usr/local/bin/kmmi-deploy, see README.md, 2.3).
+# Usage: kmmi-deploy [--reindex] [<ref>]
+# Steps: database backup, scripts/deploy.sh inside the PHP container, smoke test.
+# Settings come from /etc/kmmi-deploy.env (template: scripts/server/kmmi-deploy.env.example).
+
+ENV_FILE="${KMMI_DEPLOY_ENV:-/etc/kmmi-deploy.env}"
+DB_DUMP="${DB_DUMP:-/usr/local/bin/db-dump}"
+
+note() { printf '== %s\n' "$*"; }
+die() { printf 'ERROR: %s\n' "$*" >&2; exit 1; }
+
+[ -f "$ENV_FILE" ] || die "missing $ENV_FILE"
+# shellcheck source=/dev/null
+. "$ENV_FILE"
+: "${CONTAINER:?}" "${SITE_DIR:?}" "${SITE_USER:?}" "${DB_NAME:?}" "${BASE_URL:?}"
+
+args=()
+for arg in "$@"; do
+  case "$arg" in
+    --reindex) ;;
+    -*) die "unknown option: $arg" ;;
+    *[!A-Za-z0-9._/-]*) die "invalid ref: $arg" ;;
+  esac
+  args+=("$arg")
+done
+
+exec 9>"${KMMI_DEPLOY_LOCK:-/var/lock/kmmi-deploy.lock}"
+flock -n 9 || die "another deploy is running"
+
+in_site() { docker exec -u "$SITE_USER" "$CONTAINER" "$@"; }
+
+old="$(in_site git -C "$SITE_DIR" rev-parse HEAD)"
+
+note "database backup"
+"$DB_DUMP" "$DB_NAME"
+
+note "deploy"
+if ! in_site sh "$SITE_DIR/scripts/deploy.sh" ${args[@]+"${args[@]}"}; then
+  printf 'Deploy FAILED. Roll back the code: kmmi-deploy %s\n' "$old" >&2
+  printf 'If a migration already ran, restore the database from the backup above as well.\n' >&2
+  exit 1
+fi
+
+note "smoke test"
+bad=0
+for path in / /sitemap.xml '/search/frontend?search_form[term]=kmmi' /admin/login; do
+  code="$(curl -g -s -o /dev/null -w '%{http_code}' --max-time 60 "$BASE_URL$path" || true)"
+  printf '%s %s\n' "$code" "$path"
+  [ "$code" = "200" ] || bad=1
+done
+if [ "$bad" = "1" ]; then
+  printf 'Smoke test FAILED. Roll back the code: kmmi-deploy %s\n' "$old" >&2
+  exit 1
+fi
+note "done"
