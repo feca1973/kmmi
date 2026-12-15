@@ -319,3 +319,23 @@ A `main`-re a GitHub ruleset csak pull requesten at enged, es csak a harom job z
 A `tests` jobban a PHP `variables_order=EGPCS` (mint a Docker PHP image-ben), mert a fajlkezelo teszt kulon `php -S` szervert indit, amelynek latnia kell
 a kornyezeti valtozokat. A `composer.json` auto-scriptjeiben az `elfinder:install` az `assets:install` elott fut, mert az elFinder fajljait az `assets:install`
 csak akkor masolja a `public/bundles` ala, ha az `elfinder:install` mar letoltotte oket.
+
+### 3.1 Automatikus deploy
+
+A `.github/workflows/deploy.yml` a `main`-re erkezo push utan (vagyis a pull request mergelese utan) indul, es a `production` Environment jovahagyasara var.
+A jovahagyas utan SSH-val belep a szerverre egy korlatozott kulccsal, es a host `kmmi-deploy` wrappere fut a megerkezett commitra (mentes, `deploy.sh`,
+smoke teszt). Kezzel is indithato: Actions > Deploy > Run workflow; a `ref` mezoben egy regebbi commit megadasa visszagorgetes, a `reindex` a kereso
+indexet epiti ujra. A workflow nem fut forkrol vagy pull requestrol, es nincs benne hostnev, IP vagy kulcs.
+
+Beallitas (egyszer):
+
+1. **Szerver, kulcs:** egy ed25519 kulcspar (jelszo nelkul), amelynek a nyilvanos fele a szerver `~/.ssh/authorized_keys` fajljaba kerul, korlatozva, hogy
+   csak a wrappert tudja futtatni (az SSH-parancs szovege a wrapper argumentuma lesz, a wrapper csak `--reindex`-et es ervenyes ref nevet fogad el):
+
+```
+restrict,command="/usr/local/bin/kmmi-deploy" ssh-ed25519 <nyilvanos-kulcs> kmmi-deploy
+```
+
+2. **GitHub Environment:** Settings > Environments > `production`: Required reviewers (a jovahagyo), Deployment branches: csak `main`.
+3. **Environment secrets:** `DEPLOY_SSH_KEY` (a privat kulcs) es `DEPLOY_KNOWN_HOSTS` (a szerver `ssh-keyscan` kimenete, az ujjlenyomat ellenorzese utan).
+4. **Environment variables:** `DEPLOY_HOST` (a szerver cime) es `DEPLOY_USER` (a kulcshoz tartozo szerver-felhasznalo).

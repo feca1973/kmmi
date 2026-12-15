@@ -17,6 +17,14 @@ die() { printf 'ERROR: %s\n' "$*" >&2; exit 1; }
 . "$ENV_FILE"
 : "${CONTAINER:?}" "${SITE_DIR:?}" "${SITE_USER:?}" "${DB_NAME:?}" "${BASE_URL:?}"
 
+# Started by the restricted deploy SSH key (authorized_keys command=): the arguments arrive as the SSH command text.
+if [ "$#" -eq 0 ] && [ -n "${SSH_ORIGINAL_COMMAND:-}" ]; then
+  set -f
+  # shellcheck disable=SC2086
+  set -- $SSH_ORIGINAL_COMMAND
+  set +f
+fi
+
 args=()
 for arg in "$@"; do
   case "$arg" in
