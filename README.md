@@ -259,11 +259,20 @@ server {
 
 ### 2.3 Frissites
 
-A `site/` mappaban, a pool felhasznalo neveben: `git pull --ff-only`, majd a 2.2 5. pontja (`composer install --no-dev -o`, `asset-map:compile`,
-`cache:clear`, migraciok, semaellenorzes). Feltetelesen:
+A frissitest ket szkript vegzi:
 
-- ha a `config/packages/liip_imagine.yaml` vagy a kepszurok kodja valtozott: a `public/media/cache` torlese;
-- ha a kereses kodja (`src/Search/`), az indexelt tartalom szerkezete vagy egy cikk-/rendezvenytipus slugja valtozott: `app:search:reindex`.
+- `scripts/deploy.sh` a PHP-s kontenerben, a pool felhasznalo neveben fut (`sh scripts/deploy.sh [--reindex] [<ref>]`): `git fetch`, a `<ref>`
+  kicsekkolasa (alapertelmezetten `origin/main`), `composer install --no-dev -o`, `asset-map:compile`, `cache:clear`, migraciok es
+  semaellenorzes (`doctrine:schema:validate --skip-mapping`: az eles semanak egyeznie kell az entitykkel, kulonben hibaval megall). Feltetelesen:
+  - ha a `liip_imagine.yaml` vagy a kepszurok kodja (`src/Imagine/`) valtozott: a `public/media/cache` torlese;
+  - ha a kereses kodja (`src/Search/`) valtozott vagy `--reindex` a kapcsolo: `app:search:reindex` (ezt kell kerni akkor is, ha az indexelt tartalom
+    szerkezete vagy egy cikk-/rendezvenytipus slugja valtozott).
+- `scripts/server/kmmi-deploy` a docker hoston, rootkent fut (`kmmi-deploy [--reindex] [<ref>]`): adatbazis-mentes a `db-dump`-pal, a `deploy.sh` hivasa a
+  kontenerben, majd smoke teszt (`/`, `/sitemap.xml`, kereso, `/admin/login` mind 200). Hiba eseten kiirja az elozo commitot; a visszagorgetes
+  `kmmi-deploy <elozo-commit>`. Ha mar lefutott migracio, az adatbazist is a mentesbol kell visszaallitani.
+
+A host wrapper telepitese (egyszer): a `scripts/server/kmmi-deploy` masolasa `/usr/local/bin/kmmi-deploy` ala (`chmod 755`), a
+`scripts/server/kmmi-deploy.env.example` kitoltese es mentese `/etc/kmmi-deploy.env` neven (`chmod 600`, nem kerul a repoba).
 
 ### 2.4 Atallas a regi oldalrol
 
