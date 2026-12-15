@@ -63,6 +63,8 @@ Szerkeszto es fajlkezelo (admin):
   eszkoztaran "Pontos meret": szelesseg, magassag, igazitas, terkoz; a regi CKEditor 4 formatumaban, inline stilussal). A
   kep vagy a szoveg a "Link fajlra" / "Fajl" gombbal egy feltoltott fajlra (pl. PDF) linkelheto; a link a Link
   tulajdonsagainal uj lapon nyithatova teheto.
+- Tablazatok: a tablazat eszkoztaran a "Szelesseg" gomb (automatikus, teljes szelesseg, egyedi px/%). A `div`-es cellaju
+  tablazatokba (pl. folyoiratok boritoi) az uj cella es sor is `div`-es lesz, igy az uj szam ugyanugy jelenik meg.
 - Menu (admin: "Menu"): a menuk elemeit lehet szerkeszteni (a "Fomenu - HU" a publikus fejlec menuje), a legacy szerkesztovel
   azonos tudassal: 3 szintu fa, az elemek huzassal atrendezhetok es mas elem alelemeve tehetok; az "Uj elem" gomb felso szintu
   elemet, az elem "+" gombja alelemet ad, a torles gomb megerosites utan torol. Az "Oldal" mezo a cel (`/` jellel kezdodo

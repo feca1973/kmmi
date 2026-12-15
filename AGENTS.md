@@ -125,6 +125,20 @@ Minden uj fejlesztesnel, modositasnal es kodreviewnal ezeket alapertelmezett sza
   valaszt (pl. PDF; feltoltes is lehetseges); a link a kivalasztott szovegre vagy kepre kerul (a legacyban kb. 540 kep linkel
   PDF-re). A link urlapjan (Link tulajdonsagai) a "Megnyitas uj lapon" kapcsolo `target="_blank"`-et ad; a legacy
   `target="_blank"` linkeket a kapcsolo bekapcsoltkent mutatja.
+- Tablazatok a szerkesztoben: a szelesseg (es magassag) a legacyhoz hasonloan a `<table>`-en van (`<table style="width:480px">`);
+  a General HTML Support a `<figure class="table">`-re tenne, ahol a publikus oldalon a tablazat nem kapja meg a szelesseget,
+  ezert sajat konverter veszi at (`kmmiTableWidth`, `kmmiTableHeight`; `assets/admin/ckeditor-table-width.js`), a mar
+  `figure`-re mentett szelesseget is visszaolvassa. A tablazat eszkoztaran a "Szelesseg" gomb: automatikus, teljes (100%)
+  vagy egyedi (px/%). A TableProperties plugin az ingyenes kulccsal nem hasznalhato.
+- Tablazat cellainak blokkjai (`assets/admin/ckeditor-table-cells.js`): abban a tablazatban, amelynek cellaiban `<div>` blokk
+  van (pl. a folyoiratok borito-tablazatai: PDF-re linkelt kep + felirat), az uj cella, sor es bekezdes is `<div>` (GHS
+  `htmlDivParagraph`), igy az uj szam ugyanugy nez ki, mint a regiek. A legacy `<p>` blokkok `<p>`-k maradnak (betolteskor
+  `kmmiFromP` jelolest kapnak; igy a cellaban egyedul allo `<p>` is megmarad, amit a CKEditor `<p>` nelkul irna ki). A
+  publikus CSS-hez nem nyulunk: a legacy cellak kb. 2240 helyen `<p>`-vel, 170 helyen `<div>`-vel kezdodnek.
+- Kep beszurasa a sorba (`image.insert.type: 'inline'`), mint a legacy CKEditor 4-ben: a kep a bekezdes (vagy `div`) resze;
+  a "blokk" stilus vagy a kepalairas teszi `figure`-re.
+- A szerkeszto gombjainak parbeszedablakai egy kozos segedet hasznalnak (`assets/admin/ckeditor-dialog.js`, nativ `<dialog>`,
+  `dialog.kmmi-dialog` az `admin.css`-ben).
 - Betumeret-valaszto nincs (dontes, 2026-12-15): a frontend (legacy) CSS a tartalomban minden betumeretet 14 px-re kenyszerit
   (`.article-content * { font-size: 14px !important }`), ezert hatastalan lenne.
 - Kepek a publikus frontenden: az eredeti feltoltott kepet sosem kuldjuk. A kep .webp-re alakitva, a megjelenitesi merethez

@@ -1,3 +1,5 @@
+import { formField, openFormDialog } from './ckeditor-dialog.js';
+
 // The dialog of the "Pontos méret" button of the image toolbar (ckeditor-image-layout.js), with the fields of the
 // legacy CKEditor 4 image dialog: width and height in pixels (keeping the aspect ratio if asked, or the original
 // size), the side the text wraps around the image and the spaces around it. An empty field means "not set".
@@ -7,7 +9,7 @@ const TEMPLATE = `
     <div class="row g-2">
         <label class="col">
             <span class="form-label d-block">Szélesség (px)</span>
-            <input type="number" class="form-control" name="kmmiWidth" min="1" step="1">
+            <input type="number" class="form-control" name="kmmiWidth" min="1" step="1" autofocus>
         </label>
         <label class="col">
             <span class="form-label d-block">Magasság (px)</span>
@@ -63,12 +65,8 @@ function pixels(field) {
  * @returns {Promise<Object<string, number|string|null>|null>} the new values, or null if cancelled
  */
 export function openImageLayoutDialog(layout, natural) {
-    return new Promise((resolve) => {
-        const dialog = document.createElement('dialog');
-        dialog.className = 'kmmi-image-layout';
-        dialog.innerHTML = TEMPLATE;
-        const form = dialog.querySelector('form');
-        const field = (name) => form.elements.namedItem(name);
+    const setup = (form, close) => {
+        const field = (name) => formField(form, name);
         const width = field('kmmiWidth');
         const height = field('kmmiHeight');
         const keepRatio = field('keepRatio');
@@ -104,27 +102,14 @@ export function openImageLayoutDialog(layout, natural) {
             naturalButton.hidden = true;
         }
 
-        let result = null;
-        const close = (value) => {
-            result = value;
-            dialog.close();
-        };
-        form.addEventListener('submit', (event) => {
-            event.preventDefault();
-            const values = Object.fromEntries(SIZE_KEYS.map((key) => [key, pixels(field(key))]));
-            close({ ...values, kmmiFloat: field('kmmiFloat').value || null });
-        });
         form.querySelector('[data-action="clear"]').addEventListener('click', () => {
             close(Object.fromEntries([...SIZE_KEYS, 'kmmiFloat'].map((key) => [key, null])));
         });
-        form.querySelector('[data-action="cancel"]').addEventListener('click', () => close(null));
-        dialog.addEventListener('close', () => {
-            dialog.remove();
-            resolve(result);
-        });
-
-        document.body.append(dialog);
-        dialog.showModal();
-        width.focus();
+    };
+    const read = (form) => ({
+        ...Object.fromEntries(SIZE_KEYS.map((key) => [key, pixels(formField(form, key))])),
+        kmmiFloat: formField(form, 'kmmiFloat').value || null,
     });
+
+    return openFormDialog(TEMPLATE, setup, read);
 }

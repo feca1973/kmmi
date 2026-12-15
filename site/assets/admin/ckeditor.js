@@ -1,5 +1,7 @@
 import { fileManager } from './file-manager.js';
 import { imageLayoutPlugin } from './ckeditor-image-layout.js';
+import { tableCellBlocksPlugin } from './ckeditor-table-cells.js';
+import { tableWidthPlugin } from './ckeditor-table-width.js';
 
 // The free plan license key allows only part of the CKEditor plugins: RemoveFormat, ImageResize, SimpleUploadAdapter,
 // SpecialCharacters, PasteFromOffice, FindAndReplace, TableProperties, TableCellProperties, TableColumnResize,
@@ -154,7 +156,7 @@ async function create(textarea) {
                 c.LinkImage, c.Table, c.TableToolbar, c.MediaEmbed, c.SourceEditing, c.GeneralHtmlSupport,
                 browsePlugin(c, { images: textarea.dataset.imagesUrl, files: textarea.dataset.filesUrl }),
                 uploadPlugin(c, textarea.dataset.uploadUrl),
-                imageLayoutPlugin(c),
+                imageLayoutPlugin(c), tableWidthPlugin(c), tableCellBlocksPlugin(c),
             ],
             toolbar: {
                 items: [
@@ -167,6 +169,9 @@ async function create(textarea) {
                 shouldNotGroupWhenFull: true,
             },
             image: {
+                // An inserted image is in the line of the text (in the <p> or <div>), as the legacy CKEditor 4
+                // inserted it; the "block" style or a caption makes it a block (figure).
+                insert: { type: 'inline' },
                 styles: { options: ['inline', 'block', ...imageSizeStyles, ...imageWrapStyles] },
                 toolbar: [
                     'imageStyle:inline', 'imageStyle:block', '|',
@@ -193,7 +198,7 @@ async function create(textarea) {
                     },
                 },
             },
-            table: { contentToolbar: ['tableColumn', 'tableRow', 'mergeTableCells'] },
+            table: { contentToolbar: ['tableColumn', 'tableRow', 'mergeTableCells', '|', 'kmmiTableWidth'] },
             mediaEmbed: { previewsInData: true },
             // The legacy contents keep all their HTML: nothing is stripped when an old article is saved again.
             htmlSupport: { allow: [{ name: /.*/, attributes: true, classes: true, styles: true }] },
