@@ -59,6 +59,10 @@ Szerkeszto es fajlkezelo (admin):
 - A feltoltott fajlok a `site/public/uploads/images` es `site/public/uploads/attachments` alatt vannak (nem kerulnek a
   repoba). A fajlkezelo (elFinder) csak bejelentkezett adminnak ervenyes; kepek: jpg/png (max 15 MB); csatolmanyok:
   pdf, doc, docx, xls, xlsx, ppt, pptx, mp3, mp4 (max 60 MB). A tipust a szerver a tartalombol allapitja meg.
+- Kepek a szerkesztoben: a meret a szoveg szelessegenek reszekent (gombok) vagy pontosan pixelben adhato meg (a kep
+  eszkoztaran "Pontos meret": szelesseg, magassag, igazitas, terkoz; a regi CKEditor 4 formatumaban, inline stilussal). A
+  kep vagy a szoveg a "Link fajlra" / "Fajl" gombbal egy feltoltott fajlra (pl. PDF) linkelheto; a link a Link
+  tulajdonsagainal uj lapon nyithatova teheto.
 - Menu (admin: "Menu"): a menuk elemeit lehet szerkeszteni (a "Fomenu - HU" a publikus fejlec menuje), a legacy szerkesztovel
   azonos tudassal: 3 szintu fa, az elemek huzassal atrendezhetok es mas elem alelemeve tehetok; az "Uj elem" gomb felso szintu
   elemet, az elem "+" gombja alelemet ad, a torles gomb megerosites utan torol. Az "Oldal" mezo a cel (`/` jellel kezdodo
