@@ -164,6 +164,7 @@ Minden uj fejlesztesnel, modositasnal es kodreviewnal ezeket alapertelmezett sza
 - A teszt-, statikus elemzesi es stilus konfiguracio a repoban van (`phpunit.dist.xml`, `phpstan.dist.neon`, `phpcs.xml.dist`).
 - CI: a GitHub Actions (`.github/workflows/ci.yml`) harom job-ban ugyanezt futtatja (`build` az eles buildhez, `static-analysis`, `tests`); a `main`-be
   csak pull requesten at, harom zold job utan lehet mergelni, kozvetlen push nem lehet. A CI nem hasznal titkot.
+  A deploy (`.github/workflows/deploy.yml`) a `main`-re erkezo push utan, a `production` Environment jovahagyasaval fut; a titkok (SSH kulcs) csak ott vannak.
 
 ## Fejlesztoi es eles kornyezet
 
