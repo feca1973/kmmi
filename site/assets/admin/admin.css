@@ -390,6 +390,23 @@ body.ea .form-select:focus {
     margin: 0 0 1rem 1.5rem;
 }
 
+/* The dialogs of the editor buttons (assets/admin/ckeditor-dialog.js). */
+dialog.kmmi-dialog {
+    width: min(30rem, calc(100vw - 2rem));
+    padding: 1.25rem;
+    border: 0;
+    border-radius: 0.5rem;
+    box-shadow: 0 0.5rem 2rem rgba(0, 0, 0, 0.3);
+}
+
+dialog.kmmi-dialog::backdrop {
+    background: rgba(0, 0, 0, 0.4);
+}
+
+dialog.kmmi-dialog .form-select.w-auto {
+    min-width: 5.5rem;
+}
+
 /* The yes/no switches of the lists: green when on, red when off. */
 body.ea .ea-switch {
     --switch-bg: #db3b21;

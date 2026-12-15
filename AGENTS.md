@@ -111,6 +111,36 @@ Minden uj fejlesztesnel, modositasnal es kodreviewnal ezeket alapertelmezett sza
   Dev es eles kulcs kulon van (`.env.local`); az eles kulcs 2027-11-02-ig ervenyes, evente megujitando.
 - A szerkeszto-peldanyok szamat minimalis szinten kell tartani (az ingyenes csomag havi betoltes-kerettel szamol): ha egy
   urlapon tobb szerkeszto van, a nem lathato (fulon vagy osszecsukva levo) szerkeszto csak megnyitaskor indul el (lusta inditas).
+- Kepmeret a szerkesztoben, ket egymast kizaro mod (az egyik valasztasa torli a masikat): (1) a szoveg szelessegenek resze
+  (25/50/75/100 %, korbefuttatas), `imageStyle` osztalyokkal (`image-size-*`, `image-left-*`, `image-right-*`); (2) pontos meret
+  pixelben (a kep eszkoztaran "Pontos meret": szelesseg, magassag, igazitas, terkozok; `assets/admin/ckeditor-image-layout.js`,
+  `ckeditor-image-dialog.js`), a legacy CKEditor 4 kepablakaval azonosan inline stilusban
+  (`<img style="float:left; height:160px; margin-left:8px; margin-right:8px; width:110px">`; feliratos (blokk) kepnel az
+  igazitas es a terkoz a `figure`-en van). A legacy kepek kb. 1850 helyen igy adjak meg a meretet. A CKEditor 5
+  ImageSizeAttributes pluginja a width/height stilust `width`/`height` attributumma alakitana, amit a frontend
+  `.article-content img { width: 100% }` szabalya felulir (mentes utan a kep teljes szelessegu lenne), ezert a sajat konverter
+  (`kmmiWidth`, `kmmiHeight`, `kmmiFloat`, `kmmiHspace`, `kmmiVspace` modell attributumok) elobb veszi at ezeket a stilusokat.
+  Az ImageResize plugin az ingyenes kulccsal nem hasznalhato.
+- Fajlra mutato link: a "Fajl" gomb (eszkoztar) es a "Link fajlra" gomb (a kep eszkoztara) a fajlkezelo csatolmanyai kozul
+  valaszt (pl. PDF; feltoltes is lehetseges); a link a kivalasztott szovegre vagy kepre kerul (a legacyban kb. 540 kep linkel
+  PDF-re). A link urlapjan (Link tulajdonsagai) a "Megnyitas uj lapon" kapcsolo `target="_blank"`-et ad; a legacy
+  `target="_blank"` linkeket a kapcsolo bekapcsoltkent mutatja.
+- Tablazatok a szerkesztoben: a szelesseg (es magassag) a legacyhoz hasonloan a `<table>`-en van (`<table style="width:480px">`);
+  a General HTML Support a `<figure class="table">`-re tenne, ahol a publikus oldalon a tablazat nem kapja meg a szelesseget,
+  ezert sajat konverter veszi at (`kmmiTableWidth`, `kmmiTableHeight`; `assets/admin/ckeditor-table-width.js`), a mar
+  `figure`-re mentett szelesseget is visszaolvassa. A tablazat eszkoztaran a "Szelesseg" gomb: automatikus, teljes (100%)
+  vagy egyedi (px/%). A TableProperties plugin az ingyenes kulccsal nem hasznalhato.
+- Tablazat cellainak blokkjai (`assets/admin/ckeditor-table-cells.js`): abban a tablazatban, amelynek cellaiban `<div>` blokk
+  van (pl. a folyoiratok borito-tablazatai: PDF-re linkelt kep + felirat), az uj cella, sor es bekezdes is `<div>` (GHS
+  `htmlDivParagraph`), igy az uj szam ugyanugy nez ki, mint a regiek. A legacy `<p>` blokkok `<p>`-k maradnak (betolteskor
+  `kmmiFromP` jelolest kapnak; igy a cellaban egyedul allo `<p>` is megmarad, amit a CKEditor `<p>` nelkul irna ki). A
+  publikus CSS-hez nem nyulunk: a legacy cellak kb. 2240 helyen `<p>`-vel, 170 helyen `<div>`-vel kezdodnek.
+- Kep beszurasa a sorba (`image.insert.type: 'inline'`), mint a legacy CKEditor 4-ben: a kep a bekezdes (vagy `div`) resze;
+  a "blokk" stilus vagy a kepalairas teszi `figure`-re.
+- A szerkeszto gombjainak parbeszedablakai egy kozos segedet hasznalnak (`assets/admin/ckeditor-dialog.js`, nativ `<dialog>`,
+  `dialog.kmmi-dialog` az `admin.css`-ben).
+- Betumeret-valaszto nincs (dontes, 2026-12-15): a frontend (legacy) CSS a tartalomban minden betumeretet 14 px-re kenyszerit
+  (`.article-content * { font-size: 14px !important }`), ezert hatastalan lenne.
 - Kepek a publikus frontenden: az eredeti feltoltott kepet sosem kuldjuk. A kep .webp-re alakitva, a megjelenitesi merethez
   igazitva, gyorsitotarazva (generalas az elso keresre, utana az nginx kozvetlenul a gyorsitotarbol szolgalja ki) kerul a
   bongeszohoz. A meretek elore definialt szurokkent (neven) vannak megadva, nem tetszoleges URL parameterbol; a megjelenitett

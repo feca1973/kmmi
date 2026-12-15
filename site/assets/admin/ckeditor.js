@@ -1,4 +1,7 @@
 import { fileManager } from './file-manager.js';
+import { imageLayoutPlugin } from './ckeditor-image-layout.js';
+import { tableCellBlocksPlugin } from './ckeditor-table-cells.js';
+import { tableWidthPlugin } from './ckeditor-table-width.js';
 
 // The free plan license key allows only part of the CKEditor plugins: RemoveFormat, ImageResize, SimpleUploadAdapter,
 // SpecialCharacters, PasteFromOffice, FindAndReplace, TableProperties, TableCellProperties, TableColumnResize,
@@ -64,26 +67,43 @@ function load() {
     return loading;
 }
 
-// Toolbar buttons that choose a file in the file manager (images and links to files).
-function browsePlugin({ Plugin, ButtonView }, urls) {
+// Toolbar buttons that choose a file in the file manager (images and links to files). The file manager is a pop-up
+// window: the selection of the editor is kept and set back when the file is chosen, so the link goes to the text or the
+// image that was selected (the image toolbar has its own button for linking the image to a file, e.g. a PDF).
+function browsePlugin({ Plugin, ButtonView, ModelLiveRange }, urls) {
     return class KmmiBrowse extends Plugin {
         init() {
             const editor = this.editor;
-            const button = (name, label, instanceUrl, onFiles) => {
+            const button = (name, options, instanceUrl, onFiles, command = null) => {
                 editor.ui.componentFactory.add(name, (locale) => {
                     const view = new ButtonView(locale);
-                    view.set({ label, withText: true, tooltip: true });
-                    view.on('execute', () => fileManager.open(instanceUrl, onFiles));
+                    view.set({ withText: true, tooltip: true, ...options });
+                    if (command) {
+                        view.bind('isEnabled').to(editor.commands.get(command), 'isEnabled');
+                    }
+                    view.on('execute', () => {
+                        // Live ranges: they follow the changes made while the pop-up window is open.
+                        const ranges = [...editor.model.document.selection.getRanges()].map(ModelLiveRange.fromRange);
+                        fileManager.open(instanceUrl, (files) => {
+                            editor.model.change((writer) => writer.setSelection(ranges));
+                            ranges.forEach((range) => range.detach());
+                            onFiles(files);
+                            editor.editing.view.focus();
+                        });
+                    });
 
                     return view;
                 });
             };
-            button('kmmiBrowseImage', 'Képek', urls.images, (files) => {
+            const linkFile = (files) => editor.execute('link', files[0].url);
+            button('kmmiBrowseImage', { label: 'Képek' }, urls.images, (files) => {
                 editor.execute('insertImage', { source: files.map((file) => file.url) });
             });
-            button('kmmiBrowseLink', 'Fájl', urls.files, (files) => {
-                editor.execute('link', files[0].url);
-            });
+            button('kmmiBrowseLink', { label: 'Fájl' }, urls.files, linkFile, 'link');
+            button('kmmiImageFileLink', {
+                label: 'Link fájlra',
+                tooltip: 'A kép egy feltöltött fájlra (pl. PDF) mutasson',
+            }, urls.files, linkFile, 'link');
         }
     };
 }
@@ -136,6 +156,7 @@ async function create(textarea) {
                 c.LinkImage, c.Table, c.TableToolbar, c.MediaEmbed, c.SourceEditing, c.GeneralHtmlSupport,
                 browsePlugin(c, { images: textarea.dataset.imagesUrl, files: textarea.dataset.filesUrl }),
                 uploadPlugin(c, textarea.dataset.uploadUrl),
+                imageLayoutPlugin(c), tableWidthPlugin(c), tableCellBlocksPlugin(c),
             ],
             toolbar: {
                 items: [
@@ -148,6 +169,9 @@ async function create(textarea) {
                 shouldNotGroupWhenFull: true,
             },
             image: {
+                // An inserted image is in the line of the text (in the <p> or <div>), as the legacy CKEditor 4
+                // inserted it; the "block" style or a caption makes it a block (figure).
+                insert: { type: 'inline' },
                 styles: { options: ['inline', 'block', ...imageSizeStyles, ...imageWrapStyles] },
                 toolbar: [
                     'imageStyle:inline', 'imageStyle:block', '|',
@@ -158,11 +182,23 @@ async function create(textarea) {
                         items: imageWrapStyles.map((style) => `imageStyle:${style.name}`),
                         defaultItem: 'imageStyle:wrapleft50',
                     },
+                    'kmmiImageLayout',
                     '|',
-                    'toggleImageCaption', 'imageTextAlternative', '|', 'linkImage',
+                    'toggleImageCaption', 'imageTextAlternative', '|', 'linkImage', 'kmmiImageFileLink',
                 ],
             },
-            table: { contentToolbar: ['tableColumn', 'tableRow', 'mergeTableCells'] },
+            // The legacy links keep their target="_blank" (the switch shows it); rel="noopener" is implied by browsers.
+            link: {
+                decorators: {
+                    openInNewTab: {
+                        mode: 'manual',
+                        label: 'Megnyitás új lapon',
+                        defaultValue: false,
+                        attributes: { target: '_blank' },
+                    },
+                },
+            },
+            table: { contentToolbar: ['tableColumn', 'tableRow', 'mergeTableCells', '|', 'kmmiTableWidth'] },
             mediaEmbed: { previewsInData: true },
             // The legacy contents keep all their HTML: nothing is stripped when an old article is saved again.
             htmlSupport: { allow: [{ name: /.*/, attributes: true, classes: true, styles: true }] },
